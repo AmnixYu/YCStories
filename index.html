@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="site-loading">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +12,20 @@
   <link rel="stylesheet" href="styles.css?v=contact-icons-visible-20261122">
 
   <style>
+    /* 避免旧版内容在配置加载前闪现 */
+html.site-loading body {
+  visibility: hidden;
+}
+
+html.site-loading body {
+  animation: site-loading-fallback 0s 8s forwards;
+}
+
+@keyframes site-loading-fallback {
+  to {
+    visibility: visible;
+  }
+}
     #workGrid .work-card .work-image{width:100%!important;height:auto!important;aspect-ratio:16/9!important;overflow:hidden!important;position:relative!important}
     #workGrid .work-card .work-image img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important}
   </style>
