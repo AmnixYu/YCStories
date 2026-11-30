@@ -36,28 +36,14 @@
       "value": "鱼肠YuChang",
       "url": "https://www.douyin.com/user/MS4wLjABAAAAS9Pu0zGB5pdq_g4Mpl88ClWdHNOU0STcjxDrHgguqHnmBVlqblJFsu8Kea8uTSA1",
       "icon": "douyin"
+    },
+    {
+      "name": "B站",
+      "value": "鱼肠_YuChang",
+      "url": "https://space.bilibili.com/3691003005372954",
+      "icon": "bilibili"
     }
   ],
   "footerText": "",
-  "contacts": [
-    {
-      "icon": "email",
-      "label": "E-mail",
-      "value": "AmnixYu@gmail.com",
-      "url": ""
-    },
-    {
-      "icon": "wechat",
-      "label": "微信",
-      "value": "AmnixStudio",
-      "url": ""
-    },
-    {
-      "icon": "bilibili",
-      "label": "B站",
-      "value": "鱼肠YuChang",
-      "url": "https://space.bilibili.com/3691003005372954"
-    }
-  ],
-  "email": "AmnixYu@gmail.com"
+  "email": "AmnixStudio@gmail.com"
 }
