@@ -223,10 +223,7 @@ async function init(){
    if(!r.ok)return;
    const s=await r.json();
    applySiteSettings(s);
-}catch(e){/* 配置读取失败时保留 HTML 默认内容 */}
-finally{
-  document.documentElement.classList.remove("site-loading");
-}
+}catch(e){/* 使用页面内置默认内容 */}
 }
 init();
 
