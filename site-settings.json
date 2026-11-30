@@ -39,6 +39,25 @@
     }
   ],
   "footerText": "",
-  "contacts": [],
-  "email": ""
+  "contacts": [
+    {
+      "icon": "email",
+      "label": "E-mail",
+      "value": "AmnixYu@gmail.com",
+      "url": ""
+    },
+    {
+      "icon": "wechat",
+      "label": "微信",
+      "value": "AmnixStudio",
+      "url": ""
+    },
+    {
+      "icon": "bilibili",
+      "label": "B站",
+      "value": "鱼肠YuChang（点击跳转）",
+      "url": "https://space.bilibili.com/3691003005372954"
+    }
+  ],
+  "email": "AmnixYu@gmail.com"
 }
