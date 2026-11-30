@@ -212,18 +212,30 @@ window.addEventListener("message",event=>{
 
 async function init(){
  $("#year").textContent=new Date().getFullYear();
- try{
-   const r=await fetch("projects.json",{cache:"no-store"});
-   if(!r.ok)throw new Error("HTTP "+r.status);
-   state.projects=await r.json();
+
+ // Load both data sources together so site copy does not wait for the
+ // projects list. JSON remains the single source of editable page content.
+ const [projectsResult, settingsResult] = await Promise.allSettled([
+   fetch("projects.json",{cache:"no-store"}).then(r=>{
+     if(!r.ok)throw new Error("HTTP "+r.status);
+     return r.json();
+   }),
+   fetch("site-settings.json",{cache:"no-store"}).then(r=>{
+     if(!r.ok)throw new Error("HTTP "+r.status);
+     return r.json();
+   })
+ ]);
+
+ if(projectsResult.status==="fulfilled"){
+   state.projects=projectsResult.value;
    renderFilters();renderGrid();
- }catch(e){$("#workGrid").innerHTML='<div class="empty-state">作品列表暂时无法载入。请通过网站服务器预览，或检查 projects.json。</div>';}
- try{
-   const r=await fetch("site-settings.json",{cache:"no-store"});
-   if(!r.ok)return;
-   const s=await r.json();
-   applySiteSettings(s);
-}catch(e){/* 使用页面内置默认内容 */}
+ }else{
+   $("#workGrid").innerHTML='<div class="empty-state">作品列表暂时无法载入。请通过网站服务器预览，或检查 projects.json。</div>';
+ }
+
+ if(settingsResult.status==="fulfilled"){
+   applySiteSettings(settingsResult.value);
+ }
 }
 init();
 
