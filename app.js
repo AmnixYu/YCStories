@@ -137,11 +137,14 @@ function openProject(id){
 
  if(url){
    if(isDirectVideo(url)){
-     box.innerHTML=`<video controls playsinline src="${esc(url)}"></video>`;
+     box.innerHTML=`<video controls autoplay playsinline src="${esc(url)}"></video>`;
+     const video=box.querySelector("video");
+     if(video)video.play().catch(()=>{});
    }else if(isDouyin){
-     const iframeUrl=url.replace(/([?&])autoplay=0(&|$)/,"$1autoplay=1$2")
-                        .replace(/([?&])muted=[^&]*/,"")
-                        + (url.includes("?") ? "&" : "?") + "muted=1";
+     const douyinUrl=new URL(url);
+     douyinUrl.searchParams.set("autoplay","1");
+     douyinUrl.searchParams.delete("muted");
+     const iframeUrl=douyinUrl.href;
      const baseW=portrait?720:1280, baseH=portrait?1280:720;
      box.innerHTML=`<div class="douyin-scale-wrap" style="width:${baseW}px;height:${baseH}px"><iframe src="${esc(iframeUrl)}" width="${baseW}" height="${baseH}" style="width:${baseW}px;height:${baseH}px" title="${esc(p.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" scrolling="no" referrerpolicy="unsafe-url" allowfullscreen></iframe></div>`;
      douyinResizeHandler=()=>fitDouyin(box);
@@ -152,7 +155,9 @@ function openProject(id){
      }
      requestAnimationFrame(()=>requestAnimationFrame(()=>fitDouyin(box)));
    }else{
-     box.innerHTML=`<iframe src="${esc(url)}" title="${esc(p.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+     const embedUrl=new URL(url);
+     embedUrl.searchParams.set("autoplay","1");
+     box.innerHTML=`<iframe src="${esc(embedUrl.href)}" title="${esc(p.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
    }
  }else{
    box.innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:13px">请在管理后台添加有效的视频嵌入代码</div>`;
