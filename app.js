@@ -1,5 +1,5 @@
 const $ = (s) => document.querySelector(s);
-const state = { projects: [], filter: "ALL", activeId: "" };
+const state = { projects: [], filter: "ALL" };
 const esc = (v="") => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const CONTACT_ICON_IDS = new Set(["none","email","wechat","bilibili","xiaohongshu","douyin","youtube","instagram","website","phone","link"]);
@@ -66,11 +66,13 @@ function visibleProjects(){
 }
 
 function renderFilters(){
-  const cats = [...new Set(state.projects.filter(p => p.published !== false).map(p => p.category || "OTHER"))];
+  const published = state.projects.filter(p => p.published !== false);
+  const cats = [...new Set(published.map(p => p.category || "OTHER"))];
+  const countFor = c => c === "ALL" ? published.length : published.filter(p => (p.category || "OTHER") === c).length;
   const host = $("#filters");
   if (!host) return;
   host.innerHTML = ["ALL", ...cats].map(c =>
-    `<button class="filter-button ${state.filter===c?"active":""}" type="button" data-filter="${esc(c)}">${c==="ALL"?"全部作品":esc(c)}</button>`
+    `<button class="filter-button ${state.filter===c?"active":""}" type="button" data-filter="${esc(c)}">${c==="ALL"?"全部作品":esc(c)}<span>${String(countFor(c)).padStart(2,"0")}</span></button>`
   ).join("");
   host.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     state.filter = b.dataset.filter;
@@ -79,74 +81,42 @@ function renderFilters(){
   }));
 }
 
-function renderStage(p, index, total){
-  const host = $("#workStage");
-  if (!host) return;
-  const cover = coverUrl(p.cover);
-  const meta = [p.subtitle, p.category].filter(Boolean).join(" · ");
-  const pad = (n) => String(n).padStart(2, "0");
-  host.innerHTML = `<button class="stage" type="button" aria-label="播放作品：${esc(p.title)}">
-    <img class="stage-img" src="${esc(cover)}" data-fallback="${esc(PLACEHOLDER)}" alt="${esc(p.title)}">
-    <span class="stage-veil"></span>
-    <span class="stage-top"><span>NOW SHOWING — ${pad(index+1)} / ${pad(total)}</span><span class="stage-cat">${esc(p.category||"FILM")}</span></span>
-    <span class="stage-play" aria-hidden="true">▶</span>
-    <span class="stage-bottom"><span class="stage-title">${esc(p.title)}</span><span class="stage-sub">${esc(meta)}</span></span>
-  </button>`;
-  const btn = host.querySelector(".stage");
-  btn.addEventListener("click", () => openProject(p.id));
-  const img = host.querySelector(".stage-img");
-  img.addEventListener("error", () => { img.src = img.dataset.fallback || PLACEHOLDER; }, { once: true });
-}
-
-function setActiveWork(id){
-  const list = visibleProjects();
-  const index = list.findIndex(p => p.id === id);
-  if (index < 0) return;
-  state.activeId = id;
-  renderStage(list[index], index, list.length);
-  document.querySelectorAll("#workRail .rail-item").forEach(btn => {
-    const on = btn.dataset.id === id;
-    btn.classList.toggle("active", on);
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-  });
-}
-
 function renderWorks(){
   const published = state.projects.filter(p => p.published !== false);
   const countEl = $("#workCount");
   if (countEl) countEl.textContent = `${String(published.length).padStart(2,"0")} FILMS`;
 
   const list = visibleProjects();
-  const rail = $("#workRail");
-
+  const grid = $("#workGrid");
+  if (!grid) return;
   if (!list.length){
-    state.activeId = "";
-    $("#workStage").innerHTML = `<div class="stage-empty">${state.filter==="ALL" ? "目前没有展示中的作品。" : "这个分类暂时没有作品。"}</div>`;
-    if (rail) rail.innerHTML = "";
+    grid.innerHTML = `<div class="empty-state">${state.filter==="ALL" ? "目前没有展示中的作品。" : "这个分类暂时没有作品。"}</div>`;
     return;
   }
 
-  if (!list.some(p => p.id === state.activeId)) state.activeId = list[0].id;
-  const index = list.findIndex(p => p.id === state.activeId);
-  renderStage(list[index], index, list.length);
+  grid.innerHTML = list.map((p,i) => {
+    const meta = [p.subtitle, p.category].filter(Boolean).join(" · ");
+    return `<article class="work-card" tabindex="0" role="button" data-id="${esc(p.id)}" aria-label="播放作品：${esc(p.title)}">
+      <div class="work-media">
+        <img src="${esc(coverUrl(p.cover))}" data-fallback="${esc(PLACEHOLDER)}" alt="${esc(p.title)}" loading="lazy" decoding="async">
+        <span class="work-veil"></span>
+        <span class="work-cat">${esc(p.category||"FILM")}</span>
+        <span class="work-play" aria-hidden="true">▶</span>
+      </div>
+      <div class="work-info"><div><h3>${esc(p.title)}</h3><p>${esc(meta)}</p></div><span class="work-no">${String(i+1).padStart(2,"0")}</span></div>
+    </article>`;
+  }).join("");
 
-  if (rail){
-    rail.innerHTML = list.map((p,i) => `<button class="rail-item ${p.id===state.activeId?"active":""}" type="button" data-id="${esc(p.id)}" aria-pressed="${p.id===state.activeId?"true":"false"}">
-      <span class="rail-no">${String(i+1).padStart(2,"0")}</span>
-      <span class="rail-thumb"><img src="${esc(coverUrl(p.cover))}" data-fallback="${esc(PLACEHOLDER)}" alt="" loading="lazy"></span>
-      <span class="rail-text"><b>${esc(p.title)}</b><small>${esc(p.category||"FILM")}</small></span>
-    </button>`).join("");
-
-    rail.querySelectorAll(".rail-item").forEach(btn => {
-      const id = btn.dataset.id;
-      btn.addEventListener("mouseenter", () => setActiveWork(id));
-      btn.addEventListener("focus", () => setActiveWork(id));
-      btn.addEventListener("click", () => setActiveWork(id));
+  grid.querySelectorAll(".work-card").forEach(card => {
+    const open = () => openProject(card.dataset.id);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); }
     });
-    rail.querySelectorAll("img").forEach(img => img.addEventListener("error", () => {
-      img.src = img.dataset.fallback || PLACEHOLDER;
-    }, { once: true }));
-  }
+  });
+  grid.querySelectorAll("img").forEach(img => img.addEventListener("error", () => {
+    img.src = img.dataset.fallback || PLACEHOLDER;
+  }, { once: true }));
 }
 
 /* ===== 抖音播放器自适应缩放 ===== */

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=studio-20261206">
+  <link rel="stylesheet" href="styles.css?v=grid-20261206">
 </head>
 <body id="top">
   <header class="site-header">
@@ -66,11 +66,7 @@
         <span class="sec-count" id="workCount"></span>
       </header>
       <div class="filter-row" id="filters" aria-label="作品分类"></div>
-      <div class="stage-wrap">
-        <div id="workStage" class="stage-slot"><div class="stage-empty">作品载入中…</div></div>
-        <div id="workRail" class="rail" aria-label="作品片目"></div>
-      </div>
-      <p class="stage-note">选择片目预览，点击画面进入放映。</p>
+      <div class="work-grid" id="workGrid"><div class="empty-state">作品载入中…</div></div>
     </section>
 
     <!-- 02 / 创作方法 -->
@@ -146,6 +142,6 @@
       </div>
     </section>
   </div>
-  <script src="app.js?v=studio-20261206"></script>
+  <script src="app.js?v=grid-20261206"></script>
 </body>
 </html>
