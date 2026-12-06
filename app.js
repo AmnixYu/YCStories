@@ -327,7 +327,7 @@ init();
 
 // 分区滚动揭示
 (() => {
-  const targets = document.querySelectorAll(".works, .process, .about, .contact");
+  const targets = document.querySelectorAll(".works, .about, .contact");
   if (!targets.length) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver((entries) => {
