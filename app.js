@@ -257,11 +257,6 @@ function renderContacts(methods){
   const emailItem = list.find(it => it.icon === "email" || /e-?mail|邮箱/i.test(it.name || ""))
     || list.find(it => /^mailto:/i.test((it.url || "").trim()));
   const value = (emailItem && (emailItem.value || "")) || (list[0] && list[0].value) || "";
-  const raw = (emailItem && emailItem.url) || "";
-  const href = /^mailto:/i.test(raw) ? raw : (value ? `mailto:${value}` : "#");
-
-  const mega = $("#megaMail");
-  if (mega && value){ mega.textContent = value; mega.href = href; }
   const spec = $("#specMail");
   if (spec && value) spec.textContent = value;
 }

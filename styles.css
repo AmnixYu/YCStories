@@ -416,23 +416,7 @@ nav a:hover em{color:var(--accent)}
    Contact
    ========================================================================== */
 .contact{padding:clamp(64px,9vh,110px) max(var(--edge),calc((100% - 1560px)/2));border-top:1px solid var(--line-2)}
-.contact-text{margin:0 0 clamp(18px,3vh,28px);max-width:640px;font-family:var(--serif);font-size:clamp(17px,1.8vw,21px);line-height:1.9;color:var(--ink-2)}
-.mega-mail{
-  display:inline-block;
-  max-width:100%;
-  margin:clamp(8px,2vh,18px) 0 clamp(40px,7vh,72px);
-  padding-bottom:16px;
-  border-bottom:1px solid var(--line);
-  font-family:var(--serif);
-  font-size:clamp(24px,4.4vw,58px);
-  font-weight:600;
-  line-height:1.25;
-  letter-spacing:-.02em;
-  color:var(--ink);
-  overflow-wrap:anywhere;
-  transition:color .3s,border-color .3s;
-}
-.mega-mail:hover{color:var(--accent-2);border-color:var(--accent)}
+.contact-text{margin:0 0 clamp(28px,4vh,42px);max-width:640px;font-family:var(--serif);font-size:clamp(17px,1.8vw,21px);line-height:1.9;color:var(--ink-2)}
 .contact-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -629,7 +613,6 @@ footer{border-top:1px solid var(--line-2)}
   .work-info h3{font-size:16px}
   .about-lede{font-size:clamp(26px,7.6vw,36px);line-height:1.55}
   .about-note{font-size:12.5px;line-height:2.05}
-  .mega-mail{font-size:clamp(21px,6.4vw,32px)}
   .contact-text{font-size:16px}
   .contact-method{grid-template-columns:36px 78px minmax(0,1fr);gap:12px;font-size:12.5px}
   .contact-icon{width:34px;height:34px;border-radius:8px}
