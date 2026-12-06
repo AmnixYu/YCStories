@@ -1,5 +1,5 @@
 const $ = (s) => document.querySelector(s);
-const state = { projects: [], filter: "ALL" };
+const state = { projects: [], filter: "ALL", activeId: "" };
 const esc = (v="") => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const CONTACT_ICON_IDS = new Set(["none","email","wechat","bilibili","xiaohongshu","douyin","youtube","instagram","website","phone","link"]);
@@ -21,7 +21,7 @@ function contactIconSvg(id="link"){
 }
 
 const PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#20201e"/><text x="8" y="4.7" font-size="0.65" fill="#92918d" text-anchor="middle" dominant-baseline="middle" font-family="monospace" letter-spacing="0.08">NO COVER</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#161615"/><text x="8" y="4.7" font-size="0.62" fill="#7d786e" text-anchor="middle" dominant-baseline="middle" font-family="monospace" letter-spacing="0.1">NO COVER</text></svg>'
 );
 
 /* 封面路径：中文/空格做一次安全编码，data:/http(s) 直接返回 */
@@ -57,32 +57,96 @@ function normalizeEmbed(raw) {
   return "";
 }
 function isDirectVideo(url=""){return /\.(mp4|webm)(\?.*)?$/i.test(url);}
-function videoPlatform(url=""){try{return new URL(url).hostname.includes("bilibili.com")?"BILIBILI":new URL(url).hostname.toUpperCase()}catch(e){return "VIDEO"}}
-function visibleProjects(){return state.projects.filter(p=>p.published!==false && (state.filter==="ALL"||p.category===state.filter)).sort((a,b)=>(a.order||0)-(b.order||0));}
-function renderFilters(){
- const cats=[...new Set(state.projects.filter(p=>p.published!==false).map(p=>p.category||"OTHER"))];
- $("#filters").innerHTML=["ALL",...cats].map(c=>`<button class="filter-button ${state.filter===c?"active":""}" data-filter="${esc(c)}">${c==="ALL"?"全部作品":esc(c)}</button>`).join("");
- $("#filters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{state.filter=b.dataset.filter;renderFilters();renderGrid()}));
+
+/* ===== 数据与渲染 ===== */
+function visibleProjects(){
+  return state.projects
+    .filter(p => p.published !== false && (state.filter === "ALL" || p.category === state.filter))
+    .sort((a,b) => (a.order || 0) - (b.order || 0));
 }
-function renderGrid(){
- const projects=visibleProjects();
- const published=state.projects.filter(p=>p.published!==false);
- const countEl=$("#workCount");
- if(countEl) countEl.textContent=String(published.length).padStart(2,"0");
- $("#workGrid").innerHTML=projects.length?projects.map((p,i)=>{
-   const cover = coverUrl(p.cover);
-   const meta = [p.category||"", p.subtitle||""].filter(Boolean).join(" · ");
-   return `<article class="work-card" tabindex="0" role="button" data-id="${esc(p.id)}" aria-label="查看 ${esc(p.title)}"><div class="work-image" style="display:block;position:relative;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden"><img style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center" decoding="async" src="${esc(cover)}" data-fallback="${esc(PLACEHOLDER)}" alt="${esc(p.title)}"><span class="play-indicator">↗</span></div><div class="work-meta"><div><h3>${esc(p.title)}</h3><p>${esc(meta)}</p></div><span class="work-index">${String(i+1).padStart(2,"0")}</span></div></article>`;
- }).join(""):`<div class="empty-state">${state.filter==="ALL"?"目前没有展示中的作品。":"这个分类暂时没有作品。"}</div>`;
 
- $("#workGrid").querySelectorAll(".work-image img").forEach(img=>{
-   img.addEventListener("error", function onErr(){
-     img.removeEventListener("error", onErr);
-     img.src = img.dataset.fallback || PLACEHOLDER;
-   });
- });
+function renderFilters(){
+  const cats = [...new Set(state.projects.filter(p => p.published !== false).map(p => p.category || "OTHER"))];
+  const host = $("#filters");
+  if (!host) return;
+  host.innerHTML = ["ALL", ...cats].map(c =>
+    `<button class="filter-button ${state.filter===c?"active":""}" type="button" data-filter="${esc(c)}">${c==="ALL"?"全部作品":esc(c)}</button>`
+  ).join("");
+  host.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    state.filter = b.dataset.filter;
+    renderFilters();
+    renderWorks();
+  }));
+}
 
- $("#workGrid").querySelectorAll(".work-card").forEach(card=>{const open=()=>openProject(card.dataset.id);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})});
+function renderStage(p, index, total){
+  const host = $("#workStage");
+  if (!host) return;
+  const cover = coverUrl(p.cover);
+  const meta = [p.subtitle, p.category].filter(Boolean).join(" · ");
+  const pad = (n) => String(n).padStart(2, "0");
+  host.innerHTML = `<button class="stage" type="button" aria-label="播放作品：${esc(p.title)}">
+    <img class="stage-img" src="${esc(cover)}" data-fallback="${esc(PLACEHOLDER)}" alt="${esc(p.title)}">
+    <span class="stage-veil"></span>
+    <span class="stage-top"><span>NOW SHOWING — ${pad(index+1)} / ${pad(total)}</span><span class="stage-cat">${esc(p.category||"FILM")}</span></span>
+    <span class="stage-play" aria-hidden="true">▶</span>
+    <span class="stage-bottom"><span class="stage-title">${esc(p.title)}</span><span class="stage-sub">${esc(meta)}</span></span>
+  </button>`;
+  const btn = host.querySelector(".stage");
+  btn.addEventListener("click", () => openProject(p.id));
+  const img = host.querySelector(".stage-img");
+  img.addEventListener("error", () => { img.src = img.dataset.fallback || PLACEHOLDER; }, { once: true });
+}
+
+function setActiveWork(id){
+  const list = visibleProjects();
+  const index = list.findIndex(p => p.id === id);
+  if (index < 0) return;
+  state.activeId = id;
+  renderStage(list[index], index, list.length);
+  document.querySelectorAll("#workRail .rail-item").forEach(btn => {
+    const on = btn.dataset.id === id;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function renderWorks(){
+  const published = state.projects.filter(p => p.published !== false);
+  const countEl = $("#workCount");
+  if (countEl) countEl.textContent = `${String(published.length).padStart(2,"0")} FILMS`;
+
+  const list = visibleProjects();
+  const rail = $("#workRail");
+
+  if (!list.length){
+    state.activeId = "";
+    $("#workStage").innerHTML = `<div class="stage-empty">${state.filter==="ALL" ? "目前没有展示中的作品。" : "这个分类暂时没有作品。"}</div>`;
+    if (rail) rail.innerHTML = "";
+    return;
+  }
+
+  if (!list.some(p => p.id === state.activeId)) state.activeId = list[0].id;
+  const index = list.findIndex(p => p.id === state.activeId);
+  renderStage(list[index], index, list.length);
+
+  if (rail){
+    rail.innerHTML = list.map((p,i) => `<button class="rail-item ${p.id===state.activeId?"active":""}" type="button" data-id="${esc(p.id)}" aria-pressed="${p.id===state.activeId?"true":"false"}">
+      <span class="rail-no">${String(i+1).padStart(2,"0")}</span>
+      <span class="rail-thumb"><img src="${esc(coverUrl(p.cover))}" data-fallback="${esc(PLACEHOLDER)}" alt="" loading="lazy"></span>
+      <span class="rail-text"><b>${esc(p.title)}</b><small>${esc(p.category||"FILM")}</small></span>
+    </button>`).join("");
+
+    rail.querySelectorAll(".rail-item").forEach(btn => {
+      const id = btn.dataset.id;
+      btn.addEventListener("mouseenter", () => setActiveWork(id));
+      btn.addEventListener("focus", () => setActiveWork(id));
+      btn.addEventListener("click", () => setActiveWork(id));
+    });
+    rail.querySelectorAll("img").forEach(img => img.addEventListener("error", () => {
+      img.src = img.dataset.fallback || PLACEHOLDER;
+    }, { once: true }));
+  }
 }
 
 /* ===== 抖音播放器自适应缩放 ===== */
@@ -121,144 +185,188 @@ function fitDouyin(box, allowRetry){
   const scale = Math.min(availW / baseW, availH / baseH);
   wrap.style.transform = `translate(-50%, -50%) scale(${scale})`;
 }
-/* ===== 抖音播放器适配结束 ===== */
 
 function openProject(id){
- const p=state.projects.find(x=>x.id===id);if(!p)return;
- $("#modalCategory").textContent=p.category||"PROJECT";$("#modalTitle").textContent=p.title||"Untitled";$("#modalSubtitle").textContent=p.subtitle||"";
- $("#modalDescription").textContent=p.description||"";
- $("#modalTags").innerHTML=(p.tags||[]).map(t=>`<span class="modal-tag">${esc(t)}</span>`).join("");
- const url=normalizeEmbed(p.embed||"");const box=$("#modalVideo");
- const isDouyin=!!url && new URL(url).hostname==="open.douyin.com";
- const portrait=isDouyin && p.orientation==="portrait";
- box.classList.toggle("douyin-player",isDouyin);
- box.classList.toggle("portrait-player",portrait);
+ const p = state.projects.find(x => x.id === id); if (!p) return;
+ $("#modalCategory").textContent = p.category || "PROJECT";
+ $("#modalTitle").textContent = p.title || "Untitled";
+ $("#modalSubtitle").textContent = p.subtitle || "";
+ $("#modalDescription").textContent = p.description || "";
+ $("#modalTags").innerHTML = (p.tags || []).map(t => `<span class="modal-tag">${esc(t)}</span>`).join("");
+ const url = normalizeEmbed(p.embed || "");
+ const box = $("#modalVideo");
+ const isDouyin = !!url && new URL(url).hostname === "open.douyin.com";
+ const portrait = isDouyin && p.orientation === "portrait";
+ box.classList.toggle("douyin-player", isDouyin);
+ box.classList.toggle("portrait-player", portrait);
  clearDouyinResize();
 
- if(url){
-   if(isDirectVideo(url)){
-     box.innerHTML=`<video controls autoplay playsinline src="${esc(url)}"></video>`;
-     const video=box.querySelector("video");
-     if(video)video.play().catch(()=>{});
-   }else if(isDouyin){
-     const douyinUrl=new URL(url);
-     douyinUrl.searchParams.set("autoplay","1");
+ if (url){
+   if (isDirectVideo(url)){
+     box.innerHTML = `<video controls autoplay playsinline src="${esc(url)}"></video>`;
+     const video = box.querySelector("video");
+     if (video) video.play().catch(() => {});
+   } else if (isDouyin){
+     const douyinUrl = new URL(url);
+     douyinUrl.searchParams.set("autoplay", "1");
      douyinUrl.searchParams.delete("muted");
-     const iframeUrl=douyinUrl.href;
-     const baseW=portrait?720:1280, baseH=portrait?1280:720;
-     box.innerHTML=`<div class="douyin-scale-wrap" style="width:${baseW}px;height:${baseH}px"><iframe src="${esc(iframeUrl)}" width="${baseW}" height="${baseH}" style="width:${baseW}px;height:${baseH}px" title="${esc(p.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" scrolling="no" referrerpolicy="unsafe-url" allowfullscreen></iframe></div>`;
-     douyinResizeHandler=()=>fitDouyin(box);
-     window.addEventListener("resize",douyinResizeHandler);
+     const iframeUrl = douyinUrl.href;
+     const baseW = portrait ? 720 : 1280, baseH = portrait ? 1280 : 720;
+     box.innerHTML = `<div class="douyin-scale-wrap" style="width:${baseW}px;height:${baseH}px"><iframe src="${esc(iframeUrl)}" width="${baseW}" height="${baseH}" style="width:${baseW}px;height:${baseH}px" title="${esc(p.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" scrolling="no" referrerpolicy="unsafe-url" allowfullscreen></iframe></div>`;
+     douyinResizeHandler = () => fitDouyin(box);
+     window.addEventListener("resize", douyinResizeHandler);
      if ("ResizeObserver" in window) {
        douyinObserver = new ResizeObserver(() => fitDouyin(box, false));
        douyinObserver.observe(box);
      }
-     requestAnimationFrame(()=>requestAnimationFrame(()=>fitDouyin(box)));
-   }else{
-     const embedUrl=new URL(url);
-     embedUrl.searchParams.set("autoplay","1");
-     box.innerHTML=`<iframe src="${esc(embedUrl.href)}" title="${esc(p.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+     requestAnimationFrame(() => requestAnimationFrame(() => fitDouyin(box)));
+   } else {
+     const embedUrl = new URL(url);
+     embedUrl.searchParams.set("autoplay", "1");
+     box.innerHTML = `<iframe src="${esc(embedUrl.href)}" title="${esc(p.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
    }
- }else{
-   box.innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center;color:#999;font-size:13px">请在管理后台添加有效的视频嵌入代码</div>`;
+ } else {
+   box.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;color:#8b867c;font-size:13px">请在管理后台添加有效的视频嵌入代码</div>`;
  }
 
- const ext=$("#originalLink");if(url){ext.style.display="inline-flex";ext.href=url}else{ext.style.display="none";ext.removeAttribute("href")}
- $("#modal").classList.add("open");$("#modal").setAttribute("aria-hidden","false");document.body.classList.add("no-scroll");$("#modalClose").focus();
+ const ext = $("#originalLink");
+ if (url){ ext.style.display = "inline-flex"; ext.href = url; }
+ else { ext.style.display = "none"; ext.removeAttribute("href"); }
+ $("#modal").classList.add("open");
+ $("#modal").setAttribute("aria-hidden", "false");
+ document.body.classList.add("no-scroll");
+ $("#modalClose").focus();
 }
 
 function closeModal(){
  clearDouyinResize();
  $("#modal").classList.remove("open");
- $("#modal").setAttribute("aria-hidden","true");
- $("#modalVideo").innerHTML="";
+ $("#modal").setAttribute("aria-hidden", "true");
+ $("#modalVideo").innerHTML = "";
  document.body.classList.remove("no-scroll");
 }
 
-$("#modalClose").addEventListener("click",closeModal);
-$("#modal").addEventListener("click",e=>{if(e.target===$("#modal"))closeModal()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("#modalClose").addEventListener("click", closeModal);
+$("#modal").addEventListener("click", e => { if (e.target === $("#modal")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
-function applySiteSettings(s={}){
- const setText=(selector,value)=>{const el=$(selector);if(el&&value!==undefined&&value!==null)el.textContent=value;};
- setText("#heroIntro",s.heroIntro);
- if(s.heroKicker!==undefined){const kicker=document.querySelector(".hero-kicker");if(kicker)kicker.innerHTML='<span></span> '+esc(s.heroKicker);}
- setText(".hero-copy h1",s.heroTitle);
- setText(".hero-caption",s.heroCaption);
- if(s.heroImage){const heroImage=document.querySelector(".hero-image");if(heroImage&&heroImage.getAttribute("src")!==s.heroImage)heroImage.src=s.heroImage;}
- setText("#aboutTitle",s.aboutTitle||"关于我");
- setText("#aboutText",s.aboutText);
- setText("#aboutNote",s.aboutNote);
- setText("#contactTitle",s.contactTitle||"联系合作");
- setText("#contactText",s.contactText);
- setText("#footerName",s.footerName||"鱼肠 YuChang");
- if(Array.isArray(s.skills))$("#skills").innerHTML=s.skills.map(x=>`<span class="skill">${esc(x)}</span>`).join("");
- const contactHost=$("#contactMethods");
- if(contactHost){
-   let methods=Array.isArray(s.contactMethods)?s.contactMethods:[];
-   // Backward compatibility with older site-settings.json files that only had an email field.
-   if(!methods.length&&s.email)methods=[{name:"Email",value:s.email,url:`mailto:${s.email}`}];
-   contactHost.innerHTML=methods.filter(item=>item&&(item.name||item.value)).map(item=>{
-     const name=esc(item.name||"联系");const value=esc(item.value||"");
-     const rawUrl=(item.url||"").trim();
-     const safeUrl=/^(https?:\/\/|mailto:|weixin:\/\/)/i.test(rawUrl)?rawUrl:"";
-     const content=safeUrl?`<a href="${esc(safeUrl)}"${/^https?:\/\//i.test(safeUrl)?' target="_blank" rel="noopener noreferrer"':''}>${value}</a>`:`<span class="contact-value">${value}</span>`;
-     const iconId=CONTACT_ICON_IDS.has(item.icon)?item.icon:(/e-?mail/i.test(item.name||"")?"email":/微信/.test(item.name||"")?"wechat":/bilibili|哔哩|B站/i.test(item.name||"")?"bilibili":/小红书/.test(item.name||"")?"xiaohongshu":/抖音/.test(item.name||"")?"douyin":"link");
-     return `<div class="contact-method"><span class="contact-icon contact-icon--${iconId}" aria-hidden="true">${contactIconSvg(iconId)}</span><span class="contact-method-name">${name}</span><strong>${content}</strong></div>`;
-   }).join("");
- }
+/* ===== 网站文案 ===== */
+function renderHeroTitle(value){
+  const el = document.querySelector(".tc-title");
+  if (!el || value === undefined || value === null || value === "") return;
+  const lines = String(value).split("\n");
+  el.innerHTML = lines.map((line,i) =>
+    `<span class="line"><span style="animation-delay:${(0.14 + i*0.09).toFixed(2)}s">${esc(line)}</span></span>`
+  ).join("");
+}
+
+function renderContacts(methods){
+  const host = $("#contactMethods");
+  const list = (methods || []).filter(item => item && (item.name || item.value));
+  if (host){
+    host.innerHTML = list.map(item => {
+      const name = esc(item.name || "联系");
+      const value = esc(item.value || "");
+      const rawUrl = (item.url || "").trim();
+      const safeUrl = /^(https?:\/\/|mailto:|weixin:\/\/)/i.test(rawUrl) ? rawUrl : "";
+      const content = safeUrl
+        ? `<a href="${esc(safeUrl)}"${/^https?:\/\//i.test(safeUrl)?' target="_blank" rel="noopener noreferrer"':''}>${value}</a>`
+        : `<span class="contact-value">${value}</span>`;
+      const iconId = CONTACT_ICON_IDS.has(item.icon)
+        ? item.icon
+        : (/e-?mail/i.test(item.name||"") ? "email"
+          : /微信/.test(item.name||"") ? "wechat"
+          : /bilibili|哔哩|B站/i.test(item.name||"") ? "bilibili"
+          : /小红书/.test(item.name||"") ? "xiaohongshu"
+          : /抖音/.test(item.name||"") ? "douyin"
+          : "link");
+      return `<div class="contact-method"><span class="contact-icon contact-icon--${iconId}" aria-hidden="true">${contactIconSvg(iconId)}</span><span class="contact-method-name">${name}</span><strong>${content}</strong></div>`;
+    }).join("");
+  }
+
+  const emailItem = list.find(it => it.icon === "email" || /e-?mail|邮箱/i.test(it.name || ""))
+    || list.find(it => /^mailto:/i.test((it.url || "").trim()));
+  const value = (emailItem && (emailItem.value || "")) || (list[0] && list[0].value) || "";
+  const raw = (emailItem && emailItem.url) || "";
+  const href = /^mailto:/i.test(raw) ? raw : (value ? `mailto:${value}` : "#");
+
+  const mega = $("#megaMail");
+  if (mega && value){ mega.textContent = value; mega.href = href; }
+  const spec = $("#specMail");
+  if (spec && value) spec.textContent = value;
+}
+
+function applySiteSettings(s = {}){
+  const setText = (selector, value) => {
+    if (value === undefined || value === null) return;
+    const el = $(selector); if (el) el.textContent = value;
+  };
+  setText(".tc-kicker", s.heroKicker);
+  renderHeroTitle(s.heroTitle);
+  setText(".tc-sub", s.heroCaption);
+  setText("#heroIntro", s.heroIntro);
+  setText("#aboutTitle", s.aboutTitle);
+  setText("#aboutText", s.aboutText);
+  setText("#aboutNote", s.aboutNote);
+  setText("#contactTitle", s.contactTitle || "开始合作");
+  setText("#contactText", s.contactText);
+  setText("#footerName", s.footerName || "鱼肠 YuChang");
+
+  if (Array.isArray(s.skills)) {
+    $("#skills").innerHTML = s.skills.map(x => `<span class="skill">${esc(x)}</span>`).join("");
+  }
+
+  let methods = Array.isArray(s.contactMethods) ? s.contactMethods : [];
+  if (!methods.length && s.email) methods = [{ name:"Email", value:s.email, url:`mailto:${s.email}`, icon:"email" }];
+  renderContacts(methods);
 }
 
 // Only accept live-preview updates from this site's own settings page.
-window.addEventListener("message",event=>{
- if(event.origin!==location.origin||event.data?.type!=="YC_LIVE_PREVIEW")return;
- applySiteSettings(event.data.settings||{});
+window.addEventListener("message", event => {
+  if (event.origin !== location.origin || event.data?.type !== "YC_LIVE_PREVIEW") return;
+  applySiteSettings(event.data.settings || {});
 });
 
 async function init(){
- $("#year").textContent=new Date().getFullYear();
+  $("#year").textContent = new Date().getFullYear();
 
- // Load both data sources together so site copy does not wait for the
- // projects list. JSON remains the single source of editable page content.
- const [projectsResult, settingsResult] = await Promise.allSettled([
-   fetch("projects.json",{cache:"no-store"}).then(r=>{
-     if(!r.ok)throw new Error("HTTP "+r.status);
-     return r.json();
-   }),
-   fetch("site-settings.json",{cache:"no-store"}).then(r=>{
-     if(!r.ok)throw new Error("HTTP "+r.status);
-     return r.json();
-   })
- ]);
+  const [projectsResult, settingsResult] = await Promise.allSettled([
+    fetch("projects.json", { cache: "no-store" }).then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }),
+    fetch("site-settings.json", { cache: "no-store" }).then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+  ]);
 
- if(projectsResult.status==="fulfilled"){
-   state.projects=projectsResult.value;
-   renderFilters();renderGrid();
- }else{
-   $("#workGrid").innerHTML='<div class="empty-state">作品列表暂时无法载入。请通过网站服务器预览，或检查 projects.json。</div>';
- }
+  if (projectsResult.status === "fulfilled"){
+    state.projects = projectsResult.value;
+    renderFilters();
+    renderWorks();
+  } else {
+    $("#workStage").innerHTML = '<div class="stage-empty">作品列表暂时无法载入。请通过网站服务器预览，或检查 projects.json。</div>';
+  }
 
- if(settingsResult.status==="fulfilled"){
-   applySiteSettings(settingsResult.value);
- }
+  if (settingsResult.status === "fulfilled"){
+    applySiteSettings(settingsResult.value);
+  }
 }
 init();
 
-
-// Subtle pointer parallax for the hero artwork.
+// 分区滚动揭示
 (() => {
-  const hero = document.querySelector('.hero');
-  const image = document.querySelector('.hero-image');
-  if (!hero || !image || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  hero.addEventListener('pointermove', (event) => {
-    const rect = hero.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    image.style.setProperty('--hero-x', `${-x * 16}px`);
-    image.style.setProperty('--hero-y', `${-y * 10}px`);
-  });
-  hero.addEventListener('pointerleave', () => {
-    image.style.setProperty('--hero-x', '0px');
-    image.style.setProperty('--hero-y', '0px');
-  });
+  const targets = document.querySelectorAll(".works, .process, .about, .contact");
+  if (!targets.length) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+  targets.forEach(el => { el.classList.add("reveal"); io.observe(el); });
 })();
