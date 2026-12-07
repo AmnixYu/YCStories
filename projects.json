@@ -72,8 +72,12 @@
     "embed": "https://open.douyin.com/player/video?vid=7663050237690318134&autoplay=1",
     "orientation": "landscape",
     "cover": "assets/covers/work-mvsh2pfj.jpg",
-    "description": "",
-    "tags": [],
+    "description": "北欧风格克苏鲁动画，小男孩穿越噩梦回到妈妈身边，一场更大的危险即将降临。\n本视频着重测试了HappyHorse 1.1模型的表现力和稳定性。",
+    "tags": [
+      "HappyHorse 1.1",
+      "Seedance 2.0",
+      "ChatGPT Images 2.0"
+    ],
     "published": true,
     "order": 5
   },
