@@ -89,8 +89,11 @@
     "embed": "https://open.douyin.com/player/video?vid=7680064830329474356&autoplay=1",
     "orientation": "landscape",
     "cover": "assets/covers/work-mvshw9wr.jpg",
-    "description": "",
-    "tags": [],
+    "description": "新片场Shotlab广告片征集活动作品，主旨在于体现无限画布的无限可能。\n测试了Minimax H3模型效果，并测试了白模、高速动态、多风格融合。",
+    "tags": [
+      "MiniMax H3",
+      "ChatGPT Images 2.0"
+    ],
     "published": true,
     "order": 6
   },
