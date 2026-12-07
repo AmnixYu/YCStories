@@ -138,5 +138,21 @@
     ],
     "published": true,
     "order": 9
+  },
+  {
+    "id": "work-mxd30c13",
+    "title": "《孟婆的汤太难喝》MV",
+    "category": "MV",
+    "subtitle": "MV · 轻玄幻 · 喜剧",
+    "embed": "https://open.douyin.com/player/video?vid=7634914090917383424&autoplay=1",
+    "orientation": "landscape",
+    "cover": "assets/covers/work-mxd30c13.jpg",
+    "description": "",
+    "tags": [
+      "Seedance 2.0",
+      "ChatGPT Images 2.0"
+    ],
+    "published": true,
+    "order": 10
   }
 ]
