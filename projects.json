@@ -7,11 +7,11 @@
     "embed": "https://open.douyin.com/player/video?vid=7700924851099340070&autoplay=1",
     "orientation": "landscape",
     "cover": "assets/covers/sample-1.jpg",
-    "description": "另类父母爱情，一脚改变了一个人一生。",
+    "description": "为父亲扫墓时，妈妈突然一脚踢在父亲墓碑上，女儿迷茫看向妈妈，在妈妈淡淡的讲述中，一段另类的父母爱情故事徐徐展开。",
     "tags": [
-      "ComfyUI",
-      "AI 视频生成",
-      "后期剪辑"
+      "Seedance2.0",
+      "Seedance2.5",
+      "ChatGPT Images 2.0"
     ],
     "published": true,
     "order": 1
