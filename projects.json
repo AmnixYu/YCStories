@@ -40,8 +40,11 @@
     "embed": "https://open.douyin.com/player/video?vid=7664267399620742409&autoplay=1",
     "orientation": "landscape",
     "cover": "assets/covers/work-mvsg6uov.jpg",
-    "description": "",
-    "tags": [],
+    "description": "取材自《山海经》中的异兽记录。县令夜夜梦魇，遍寻山海异鸟求生；鸟死梦止，却无人知晓，真正的噩梦才刚刚开始。\n\n对特殊材质动画进行了测试，本次测试了毛毡风格的定格动画，sd2.0发挥稳定，收获了一些惊喜。\n采用默片对白卡片、抽帧处理，让整体风格更对味。",
+    "tags": [
+      "Seedance 2.0",
+      "ChatGPT Images 2.0"
+    ],
     "published": true,
     "order": 3
   },
