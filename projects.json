@@ -53,10 +53,10 @@
     "embed": "https://open.douyin.com/player/video?vid=7686898875612941594&autoplay=1",
     "orientation": "landscape",
     "cover": "assets/covers/sample-3.jpg",
-    "description": "替换为你的真实作品。示例作品可以在管理后台隐藏或删除。",
+    "description": "因为孟婆做汤太过难喝，地府亡魂不肯喝汤投胎导致地府人满为患，开支日益增长，阎王无奈命黑白无常和牛头马面前往人界搞钱以维系地府开支。\n一场哭笑不得的搞钱接济地府的闹剧就此展开。\n\n该系列为群像单元喜剧的尝试，加入一些动漫化的演绎方式形成独特的视觉风格和叙事节奏。\n技术上生图模型转向seedream 5 rpo/5.5，在美学和分镜表达上进行了新的尝试。视频模型全程使用seedance 2.5，细化提示词结构极大降低了抽卡率。",
     "tags": [
-      "视觉开发",
-      "剪辑"
+      "seedance 2.5",
+      "seedream 5 pro"
     ],
     "published": true,
     "order": 4
