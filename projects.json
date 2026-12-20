@@ -154,5 +154,18 @@
     ],
     "published": true,
     "order": 10
+  },
+  {
+    "id": "work-mxve1ori",
+    "title": "欢迎来到忘川CLUB",
+    "category": "动画",
+    "subtitle": "可灵 · 打斗 · 长镜头",
+    "embed": "https://open.douyin.com/player/video?vid=7720864925819718955&autoplay=1",
+    "orientation": "landscape",
+    "cover": "assets/covers/work-mxve1ori.jpg",
+    "description": "",
+    "tags": [],
+    "published": true,
+    "order": 11
   }
 ]
