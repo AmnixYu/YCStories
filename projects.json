@@ -1,36 +1,16 @@
 [
   {
-    "id": "sample-1",
-    "title": "我妈凌空飞踹 张阿梅篇",
-    "category": "短片",
-    "subtitle": "AI 短片 · 故事 · 角色演绎",
-    "embed": "https://open.douyin.com/player/video?vid=7700924851099340070&autoplay=1",
+    "id": "work-mxve1ori",
+    "title": "欢迎来到忘川CLUB",
+    "category": "动画",
+    "subtitle": "可灵 · 打斗 · 长镜头",
+    "embed": "https://open.douyin.com/player/video?vid=7720864925819718955&autoplay=1",
     "orientation": "landscape",
-    "cover": "assets/covers/sample-1.jpg",
-    "description": "为父亲扫墓时，妈妈突然一脚踢在父亲墓碑上，女儿迷茫看向妈妈，在妈妈淡淡的讲述中，一段另类的父母爱情故事徐徐展开。\n年轻的张阿梅为自己开了一家阿梅刀削面的面馆，刘建军带着两个小跟班来店里吃面，热心的小跟班想促成一段姻缘，结果刘建军被误会为小流氓，被张阿梅一脚踹飞。后来两人解除误会，在一次次的接触中明确了彼此的感情。",
-    "tags": [
-      "Seedance2.0",
-      "Seedance2.5",
-      "ChatGPT Images 2.0"
-    ],
+    "cover": "assets/covers/work-mxve1ori.jpg",
+    "description": "",
+    "tags": [],
     "published": true,
     "order": 1
-  },
-  {
-    "id": "sample-2",
-    "title": "我妈凌空飞踹 赵小林篇",
-    "category": "短片",
-    "subtitle": "喜剧",
-    "embed": "https://open.douyin.com/player/video?vid=7701298823808732450&autoplay=1",
-    "orientation": "landscape",
-    "cover": "assets/covers/sample-2.jpg",
-    "description": "我妈凌空飞踹的番外人物篇，初到平岭打工的赵小林被混混堵在巷子里,一个皮衣大哥帮其解围,赵小林本以为这个大哥就够厉害了,没想到他即将打工面馆的女老板更令人折服......",
-    "tags": [
-      "Seedance 2.5",
-      "ChatGPT Images 2.0"
-    ],
-    "published": true,
-    "order": 2
   },
   {
     "id": "work-mvsg6uov",
@@ -46,20 +26,37 @@
       "ChatGPT Images 2.0"
     ],
     "published": true,
+    "order": 2
+  },
+  {
+    "id": "sample-1",
+    "title": "我妈凌空飞踹 张阿梅篇",
+    "category": "短片",
+    "subtitle": "AI 短片 · 故事 · 角色演绎",
+    "embed": "https://open.douyin.com/player/video?vid=7700924851099340070&autoplay=1",
+    "orientation": "landscape",
+    "cover": "assets/covers/sample-1.jpg",
+    "description": "为父亲扫墓时，妈妈突然一脚踢在父亲墓碑上，女儿迷茫看向妈妈，在妈妈淡淡的讲述中，一段另类的父母爱情故事徐徐展开。\n年轻的张阿梅为自己开了一家阿梅刀削面的面馆，刘建军带着两个小跟班来店里吃面，热心的小跟班想促成一段姻缘，结果刘建军被误会为小流氓，被张阿梅一脚踹飞。后来两人解除误会，在一次次的接触中明确了彼此的感情。",
+    "tags": [
+      "Seedance2.0",
+      "Seedance2.5",
+      "ChatGPT Images 2.0"
+    ],
+    "published": true,
     "order": 3
   },
   {
-    "id": "sample-3",
-    "title": "接地气001 我们来人界搞点钱",
-    "category": "短剧",
-    "subtitle": "喜剧·轻玄幻",
-    "embed": "https://open.douyin.com/player/video?vid=7686898875612941594&autoplay=1",
+    "id": "sample-2",
+    "title": "我妈凌空飞踹 赵小林篇",
+    "category": "短片",
+    "subtitle": "喜剧",
+    "embed": "https://open.douyin.com/player/video?vid=7701298823808732450&autoplay=1",
     "orientation": "landscape",
-    "cover": "assets/covers/sample-3.jpg",
-    "description": "因为孟婆做汤太过难喝，地府亡魂不肯喝汤投胎导致地府人满为患，开支日益增长，阎王无奈命黑白无常和牛头马面前往人界搞钱以维系地府开支。\n一场哭笑不得的搞钱接济地府的闹剧就此展开。\n\n该系列为群像单元喜剧的尝试，加入一些动漫化的演绎方式形成独特的视觉风格和叙事节奏。\n技术上生图模型转向seedream 5 rpo/5.5，在美学和分镜表达上进行了新的尝试。视频模型全程使用seedance 2.5，细化提示词结构极大降低了抽卡率。",
+    "cover": "assets/covers/sample-2.jpg",
+    "description": "我妈凌空飞踹的番外人物篇，初到平岭打工的赵小林被混混堵在巷子里,一个皮衣大哥帮其解围,赵小林本以为这个大哥就够厉害了,没想到他即将打工面馆的女老板更令人折服......",
     "tags": [
-      "seedance 2.5",
-      "seedream 5 pro"
+      "Seedance 2.5",
+      "ChatGPT Images 2.0"
     ],
     "published": true,
     "order": 4
@@ -82,6 +79,22 @@
     "order": 5
   },
   {
+    "id": "sample-3",
+    "title": "接地气001 我们来人界搞点钱",
+    "category": "短剧",
+    "subtitle": "喜剧·轻玄幻",
+    "embed": "https://open.douyin.com/player/video?vid=7686898875612941594&autoplay=1",
+    "orientation": "landscape",
+    "cover": "assets/covers/sample-3.jpg",
+    "description": "因为孟婆做汤太过难喝，地府亡魂不肯喝汤投胎导致地府人满为患，开支日益增长，阎王无奈命黑白无常和牛头马面前往人界搞钱以维系地府开支。\n一场哭笑不得的搞钱接济地府的闹剧就此展开。\n\n该系列为群像单元喜剧的尝试，加入一些动漫化的演绎方式形成独特的视觉风格和叙事节奏。\n技术上生图模型转向seedream 5 rpo/5.5，在美学和分镜表达上进行了新的尝试。视频模型全程使用seedance 2.5，细化提示词结构极大降低了抽卡率。",
+    "tags": [
+      "seedance 2.5",
+      "seedream 5 pro"
+    ],
+    "published": true,
+    "order": 6
+  },
+  {
     "id": "work-mvshw9wr",
     "title": "《无界》新片场Shotlab",
     "category": "广告",
@@ -95,7 +108,7 @@
       "ChatGPT Images 2.0"
     ],
     "published": true,
-    "order": 6
+    "order": 7
   },
   {
     "id": "work-mvs8abr8",
@@ -108,7 +121,7 @@
     "description": "",
     "tags": [],
     "published": true,
-    "order": 7
+    "order": 8
   },
   {
     "id": "work-mvshg5jv",
@@ -121,7 +134,7 @@
     "description": "",
     "tags": [],
     "published": true,
-    "order": 8
+    "order": 9
   },
   {
     "id": "work-mvshlef6",
@@ -137,7 +150,7 @@
       "Seedance2.0"
     ],
     "published": true,
-    "order": 9
+    "order": 10
   },
   {
     "id": "work-mxd30c13",
@@ -152,19 +165,6 @@
       "Seedance 2.0",
       "ChatGPT Images 2.0"
     ],
-    "published": true,
-    "order": 10
-  },
-  {
-    "id": "work-mxve1ori",
-    "title": "欢迎来到忘川CLUB",
-    "category": "动画",
-    "subtitle": "可灵 · 打斗 · 长镜头",
-    "embed": "https://open.douyin.com/player/video?vid=7720864925819718955&autoplay=1",
-    "orientation": "landscape",
-    "cover": "assets/covers/work-mxve1ori.jpg",
-    "description": "",
-    "tags": [],
     "published": true,
     "order": 11
   }
